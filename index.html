@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillBridge Passport | Displaced Talent Credential & Competency Passport</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            sbNavy: '#0b2545',
+            sbBlue: '#134074',
+            sbTeal: '#008060',
+            sbTealLight: '#e6f4f0',
+            sbSlate: '#f1f5f9',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    /* Smooth tab panel fade-in */
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Print / Save as PDF styling */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #view-passport {
+        display: block !important;
+        padding: 0 !important;
+      }
+      #passport-wrapper {
+        display: block !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+      }
+      #passport-doc {
+        border: 2px solid #0b2545 !important;
+        box-shadow: none !important;
+        border-radius: 8px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Banner (No alert() used) -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 no-print">
+    <div id="toast-content" class="bg-sbNavy text-white px-5 py-3 rounded-xl shadow-lg border-l-4 border-sbTeal flex items-center gap-3 text-sm font-medium">
+      <span id="toast-icon">✓</span>
+      <span id="toast-msg">Notification</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="bg-sbNavy text-white border-b-4 border-sbTeal shadow-md no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-sbTeal flex items-center justify-center font-extrabold text-lg tracking-tight shadow-inner shrink-0">
+          SB
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight">
+              SkillBridge <span class="font-light text-slate-200">Passport</span>
+            </h1>
+            <span class="text-[11px] font-bold uppercase tracking-wider bg-white/15 text-teal-200 px-2.5 py-0.5 rounded-full">
+              HereILO Mini-Hackathon
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+            Track 1: Credential Recognition &amp; Skills Validation &bull; SDGs 4 &amp; 8
+          </p>
+        </div>
+      </div>
+
+      <!-- Primary Navigation Tabs & Source Export -->
+      <div class="flex flex-wrap items-center gap-2">
+        <nav class="flex flex-wrap gap-1.5" aria-label="Workspace Tabs">
+          <button type="button" data-tab="assess" class="nav-tab active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-sbNavy shadow-sm">
+            1. Competency Validation
+          </button>
+          <button type="button" data-tab="passport" class="nav-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-white/10 text-white hover:bg-white/20">
+            2. Digital Passport
+          </button>
+          <button type="button" data-tab="verify" class="nav-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-white/10 text-white hover:bg-white/20">
+            3. Employer Verifier
+          </button>
+        </nav>
+
+        <button type="button" id="open-vscode-modal" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-sbTeal hover:bg-emerald-700 text-white transition flex items-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+          </svg>
+          <span>VS Code Project</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- Live SDG Impact KPI Strip -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6 no-print" aria-label="Live SDG Impact Metrics">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Passports Issued</p>
+          <p class="text-xs text-slate-400 mt-0.5">Verified digital credentials</p>
+        </div>
+        <span id="kpi-total" class="text-3xl font-extrabold text-sbNavy">2</span>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Hiring-Ready Candidates</p>
+          <p class="text-xs text-slate-400 mt-0.5">Score &ge; 75% ISCO-08 benchmark</p>
+        </div>
+        <span id="kpi-ready" class="text-3xl font-extrabold text-sbTeal">2</span>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Bridging Pathways Active</p>
+          <p class="text-xs text-slate-400 mt-0.5">Targeted upskilling cohorts (SDG 4)</p>
+        </div>
+        <span id="kpi-bridging" class="text-3xl font-extrabold text-sbBlue">0</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: CANDIDATE PROFILE & ADAPTIVE COMPETENCY VALIDATION           -->
+    <!-- =================================================================== -->
+    <section id="view-assess" class="tab-panel active">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Left Panel: Candidate & Prior Qualification Form -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <span class="inline-block bg-slate-100 text-sbNavy text-[11px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-md mb-2">
+            Step 1 of 2 &bull; Intake
+          </span>
+          <h2 class="text-lg sm:text-xl font-bold text-sbNavy">Candidate &amp; Prior Qualification</h2>
+          <p class="text-sm text-slate-500 mt-1 mb-5">
+            Map foreign degrees or undocumented experience to KNQF &amp; ISCO-08 occupational standards.
+          </p>
+
+          <form id="profile-form" class="space-y-4">
+            <div>
+              <label for="fullName" class="block text-xs font-semibold uppercase tracking-wide text-slate-700 mb-1.5">
+                Full Name <span class="text-red-500">*</span>
+              </label>
+              <input type="text" id="fullName" placeholder="e.g., Dawit Bekele" required
+                class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sbBlue focus:border-sbBlue" />
+            </div>
+
+            <div>
+              <label for="location" class="block text-xs font-semibold uppercase tracking-wide text-slate-700 mb-1.5">
+                Current Location / Settlement <span class="text-red-500">*</span>
+              </label>
+              <input type="text" id="location" value="Dadaab, Kenya" required
+                class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sbBlue focus:border-sbBlue" />
+            </div>
+
+            <div>
+              <label for="domainKey" class="block text-xs font-semibold uppercase tracking-wide text-slate-700 mb-1.5">
+                Professional Track (ISCO-08 Standard)
+              </label>
+              <select id="domainKey"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sbBlue focus:border-sbBlue">
+                <option value="software">Software &amp; Web Development (ISCO 2512)</option>
+                <option value="healthcare">Nursing &amp; Community Health (ISCO 2221)</option>
+                <option value="engineering">Civil &amp; Renewable Energy Tech (ISCO 3112)</option>
+                <option value="finance">Accounting &amp; Microfinance (ISCO 2411)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="priorQual" class="block text-xs font-semibold uppercase tracking-wide text-slate-700 mb-1.5">
+                Claimed Qualification &amp; Experience <span class="text-red-500">*</span>
+              </label>
+              <input type="text" id="priorQual" placeholder="e.g., BSc Civil Engineering - 5 yrs field experience" required
+                class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sbBlue focus:border-sbBlue" />
+            </div>
+
+            <div>
+              <label for="docStatus" class="block text-xs font-semibold uppercase tracking-wide text-slate-700 mb-1.5">
+                Documentation Status
+              </label>
+              <select id="docStatus"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sbBlue focus:border-sbBlue">
+                <option value="Physical records lost during displacement">Physical records lost during displacement</option>
+                <option value="Foreign certificate awaiting local equivalency">Foreign certificate awaiting local equivalency</option>
+                <option value="Partial digital transcripts available">Partial digital transcripts available</option>
+              </select>
+            </div>
+
+            <button type="submit"
+              class="w-full py-3 px-4 rounded-xl bg-sbBlue hover:bg-sbNavy text-white font-semibold text-sm transition shadow-sm flex items-center justify-center gap-2">
+              <span>Load Competency Assessment</span>
+              <span>&rarr;</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Right Panel: Dynamic Domain-Specific Competency Validation -->
+        <div id="quiz-panel" class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="inline-block bg-sbTealLight text-sbTeal text-[11px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-md">
+              Step 2 of 2 &bull; Practical Verification
+            </span>
+            <span id="quiz-badge" class="text-xs font-medium text-slate-400">Awaiting Candidate Profile</span>
+          </div>
+
+          <h2 id="quiz-title" class="text-lg sm:text-xl font-bold text-sbNavy">Domain Competency Validation</h2>
+          <p id="quiz-equivalency" class="text-sm text-slate-500 mt-1 mb-5">
+            Complete Step 1 on the left to load 4 standardized technical scenarios mapped to KNQF &amp; ISCO-08 benchmarks.
+          </p>
+
+          <!-- Empty Placeholder Before Step 1 -->
+          <div id="quiz-placeholder" class="border-2 border-dashed border-slate-200 rounded-xl p-8 text-center bg-slate-50/70">
+            <div class="w-12 h-12 rounded-full bg-slate-200/80 text-slate-500 mx-auto flex items-center justify-center mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <h3 class="text-sm font-semibold text-slate-700">Competency Scenarios Ready</h3>
+            <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">
+              Select your professional track and enter your background details to begin a rapid skills check that replaces missing physical paperwork.
+            </p>
+          </div>
+
+          <!-- Dynamic Quiz Form -->
+          <form id="quiz-form" class="hidden space-y-5">
+            <div id="questions-container" class="space-y-4"></div>
+
+            <div class="pt-2">
+              <button type="submit"
+                class="w-full py-3.5 px-5 rounded-xl bg-sbTeal hover:bg-emerald-700 text-white font-bold text-sm transition shadow-md flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                </svg>
+                <span>Verify Competencies &amp; Issue SHA-256 Passport</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: VERIFIED DIGITAL SKILLS PASSPORT                             -->
+    <!-- =================================================================== -->
+    <section id="view-passport" class="tab-panel">
+      <!-- Empty State if no passport generated yet -->
+      <div id="passport-empty" class="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-8 sm:p-10 text-center shadow-sm">
+        <div class="w-14 h-14 rounded-2xl bg-sbTealLight text-sbTeal mx-auto flex items-center justify-center mb-4">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/>
+          </svg>
+        </div>
+        <h2 class="text-xl font-bold text-sbNavy">No Active Passport in Session</h2>
+        <p class="text-sm text-slate-600 mt-2 max-w-md mx-auto">
+          Complete the Competency Validation in Tab 1 to generate a verified SHA-256 credential, or preview our pre-seeded candidate passport below.
+        </p>
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <button type="button" onclick="switchTab('assess')" class="px-4 py-2.5 rounded-xl bg-sbBlue text-white text-sm font-semibold hover:bg-sbNavy transition">
+            Start Competency Validation
+          </button>
+          <button type="button" id="load-demo-passport-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 text-sbNavy text-sm font-semibold hover:bg-slate-200 transition">
+            Preview Demo Passport (Amina Hassan)
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Certificate Wrapper -->
+      <div id="passport-wrapper" class="hidden max-w-3xl mx-auto">
+        <!-- Action Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 no-print">
+          <button type="button" onclick="switchTab('assess')" class="text-xs sm:text-sm font-semibold text-sbBlue hover:underline">
+            &larr; Assess Another Candidate
+          </button>
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" id="copy-credential-btn" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-sbNavy text-xs sm:text-sm font-semibold hover:bg-slate-50 transition shadow-sm flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-sbTeal" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+              </svg>
+              <span>Copy Credential ID</span>
+            </button>
+            <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-sbNavy text-white text-xs sm:text-sm font-semibold hover:bg-sbBlue transition shadow-sm flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+              </svg>
+              <span>Print / Save as PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Official Certificate Document -->
+        <article id="passport-doc" class="bg-white border-2 border-sbNavy rounded-2xl overflow-hidden shadow-lg">
+          <!-- Certificate Header -->
+          <div class="bg-sbNavy text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b-4 border-sbTeal">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="p-status-badge" class="bg-sbTeal text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+                  ✓ COMPETENCY VERIFIED
+                </span>
+                <span class="text-xs text-slate-300 font-medium">SkillBridge Official Record</span>
+              </div>
+              <h2 id="p-name" class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-3">Amina Hassan</h2>
+              <p id="p-meta" class="text-sm text-slate-200 mt-1">Dadaab, Kenya &bull; Software &amp; Web Development</p>
+            </div>
+
+            <div class="bg-white/10 border border-white/15 rounded-2xl px-5 py-3.5 text-center shrink-0">
+              <span id="p-score" class="block text-3xl font-extrabold text-teal-300">100%</span>
+              <span class="text-[11px] uppercase tracking-wider text-slate-200 font-semibold">Validation Score</span>
+            </div>
+          </div>
+
+          <!-- Certificate Body Details -->
+          <div class="p-6 sm:p-8 space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Claimed Background</span>
+                <p id="p-prior" class="text-sm font-semibold text-sbNavy mt-1"></p>
+              </div>
+
+              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">KNQF / ISCO-08 Equivalency</span>
+                <p id="p-equivalency" class="text-sm font-semibold text-sbNavy mt-1"></p>
+              </div>
+
+              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Documentation Barrier Addressed</span>
+                <p id="p-docStatus" class="text-sm font-semibold text-sbNavy mt-1"></p>
+              </div>
+
+              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Verification Issue Date</span>
+                <p id="p-date" class="text-sm font-semibold text-sbNavy mt-1"></p>
+              </div>
+            </div>
+
+            <!-- Bridging / Placement Recommendation -->
+            <div class="bg-sbTealLight border-l-4 border-sbTeal p-4 sm:p-5 rounded-xl">
+              <span class="block text-xs font-bold uppercase tracking-wider text-sbTeal">
+                Recommended Next Pathway (SDGs 4 &amp; 8)
+              </span>
+              <p id="p-bridging" class="text-sm sm:text-base font-bold text-sbNavy mt-1"></p>
+            </div>
+
+            <!-- Cryptographic Verification Footer -->
+            <div class="bg-slate-100 border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <span class="block text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                  Tamper-Evident SHA-256 Credential ID
+                </span>
+                <code id="p-id" class="text-base sm:text-lg font-extrabold text-sbNavy tracking-wide">SB-2026-DEMO8842</code>
+              </div>
+              <button type="button" id="verify-this-now-btn" class="no-print px-3.5 py-2 rounded-lg bg-sbBlue text-white text-xs font-semibold hover:bg-sbNavy transition self-start sm:self-auto">
+                Test in Employer Verifier &rarr;
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: EMPLOYER & HIRING PARTNER VERIFIER                           -->
+    <!-- =================================================================== -->
+    <section id="view-verify" class="tab-panel">
+      <div class="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+        <span class="inline-block bg-slate-100 text-sbNavy text-[11px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-md mb-2">
+          Hiring Partner Portal
+        </span>
+        <h2 class="text-xl font-bold text-sbNavy">Instant Credential &amp; Competency Audit</h2>
+        <p class="text-sm text-slate-600 mt-1 mb-5">
+          Employers, NGOs, and remote hiring partners can audit a candidate's verified competency score and ISCO-08 equivalency without manual foreign document translation.
+        </p>
+
+        <!-- Quick-fill demo chips -->
+        <div class="mb-4 flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-slate-500">Quick-Fill Demo IDs:</span>
+          <button type="button" data-demo-id="SB-2026-DEMO8842" class="demo-chip text-xs font-mono font-semibold bg-sbTealLight text-sbTeal hover:bg-teal-100 px-2.5 py-1 rounded-md border border-teal-200 transition">
+            SB-2026-DEMO8842 (Amina Hassan)
+          </button>
+          <button type="button" data-demo-id="SB-2026-DEMO4190" class="demo-chip text-xs font-mono font-semibold bg-slate-100 text-sbNavy hover:bg-slate-200 px-2.5 py-1 rounded-md border border-slate-200 transition">
+            SB-2026-DEMO4190 (Samuel Deng)
+          </button>
+        </div>
+
+        <!-- Lookup Input -->
+        <form id="verify-form" class="flex flex-col sm:flex-row gap-2.5">
+          <input type="text" id="verify-input" placeholder="Paste Credential ID (e.g., SB-2026-DEMO8842)" required
+            class="flex-1 px-4 py-3 rounded-xl border border-slate-300 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-sbBlue" />
+          <button type="submit"
+            class="px-6 py-3 rounded-xl bg-sbNavy hover:bg-sbBlue text-white font-semibold text-sm transition shadow-sm shrink-0">
+            Verify Record
+          </button>
+        </form>
+
+        <!-- Verification Result Output -->
+        <div id="verify-result" class="hidden mt-6"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-5 mt-8 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p><strong>SkillBridge Passport</strong> &bull; Unlocking Displaced Talent: Pathways for Skilled Refugees</p>
+      <p>Aligned with UN SDG 4 (Quality Education) &amp; SDG 8 (Decent Work &amp; Economic Growth)</p>
+    </div>
+  </footer>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: VS CODE FULL-STACK SOURCE CODE EXPORTER                      -->
+  <!-- =================================================================== -->
+  <div id="vscode-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="bg-sbNavy text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base sm:text-lg">VS Code Full-Stack Project Files</h3>
+          <p class="text-xs text-slate-300">Copy or download clean Node.js + Express + Frontend files for local VS Code development</p>
+        </div>
+        <button type="button" id="close-vscode-modal" class="text-slate-300 hover:text-white p-1.5 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- File Selector Tabs -->
+      <div class="bg-slate-100 px-6 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-file="package.json" class="code-tab active px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-sbNavy text-white">package.json</button>
+          <button type="button" data-file="server.js" class="code-tab px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-white text-slate-700 border border-slate-200">server.js</button>
+          <button type="button" data-file="index.html" class="code-tab px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-white text-slate-700 border border-slate-200">public/index.html</button>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" id="copy-code-btn" class="px-3 py-1.5 rounded-lg bg-sbTeal text-white text-xs font-semibold hover:bg-emerald-700 transition">
+            Copy Active File
+          </button>
+          <button type="button" id="download-html-btn" class="px-3 py-1.5 rounded-lg bg-sbBlue text-white text-xs font-semibold hover:bg-sbNavy transition">
+            Download index.html
+          </button>
+        </div>
+      </div>
+
+      <!-- Code Viewer -->
+      <div class="p-4 sm:p-6 overflow-y-auto flex-1 bg-slate-950 text-slate-100 font-mono text-xs leading-relaxed">
+        <pre id="code-display" class="whitespace-pre-wrap"></pre>
+      </div>
+
+      <div class="bg-slate-50 px-6 py-3 border-t border-slate-200 text-xs text-slate-600 flex flex-wrap justify-between items-center gap-2">
+        <span>Terminal setup: <code class="bg-slate-200 px-1.5 py-0.5 rounded text-sbNavy font-semibold">npm install &amp;&amp; npm start</code></span>
+        <button type="button" id="close-vscode-footer" class="px-4 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    // =========================================================================
+    // 1. DOMAIN COMPETENCY QUESTION BANK & KNQF / ISCO-08 EQUIVALENCY STANDARDS
+    // =========================================================================
+    const DOMAIN_DATA = {
+      software: {
+        title: "Software & Web Development",
+        isco: "ISCO-08 Unit Group 2512",
+        equivalency: "KNQF Level 6 / ISCO-08 Unit Group 2512 (Software Developers)",
+        bridgingPass: "Fast-Track Technical Portfolio Review & Paid Remote Developer Fellowship",
+        bridgingPartial: "4-Week Full-Stack Git, REST API & Cloud Readiness Bootcamp + Re-assessment",
+        questions: [
+          {
+            q: "Which HTTP status code confirms that a new resource was successfully created via a POST request?",
+            options: ["200 OK", "201 Created", "204 No Content", "401 Unauthorized"],
+            answer: 1
+          },
+          {
+            q: "What is the primary architectural benefit of indexing a frequently queried relational database column?",
+            options: ["End-to-end column encryption", "Significantly faster SELECT query lookup performance", "Automatic daily backup snapshots", "Reducing total row count"],
+            answer: 1
+          },
+          {
+            q: "In Git version control, which command creates a new branch and switches to it immediately?",
+            options: ["git checkout -b feature-branch", "git branch -d feature-branch", "git merge feature-branch", "git reset --hard HEAD"],
+            answer: 0
+          },
+          {
+            q: "In RESTful API design, which HTTP method is idempotent and replaces an entire target resource?",
+            options: ["POST", "PATCH", "PUT", "CONNECT"],
+            answer: 2
+          }
+        ]
+      },
+      healthcare: {
+        title: "Nursing & Community Health",
+        isco: "ISCO-08 Unit Group 2221",
+        equivalency: "KNQF Level 6 / ISCO-08 Unit Group 2221 (Nursing Professionals)",
+        bridgingPass: "Nursing Council Credential Waiver & Supervised Clinical Returnship Placement",
+        bridgingPartial: "6-Week Regional Clinical Protocols & Emergency Triage Refresher + Re-assessment",
+        questions: [
+          {
+            q: "During emergency triage, which patient requires immediate life-saving intervention first?",
+            options: ["Closed distal radius fracture", "Acute airway obstruction with inspiratory stridor", "Mild viral dehydration", "Superficial forearm laceration"],
+            answer: 1
+          },
+          {
+            q: "What is the standard cold-chain storage temperature range required for most routine vaccines?",
+            options: ["-20°C to -10°C", "+2°C to +8°C", "+15°C to +22°C", "0°C exact"],
+            answer: 1
+          },
+          {
+            q: "Which clinical sign is an earliest indicator of compensated hypovolemic shock?",
+            options: ["Profound late-stage hypotension", "Tachycardia and narrowed pulse pressure", "Severe bradycardia", "Central cyanosis"],
+            answer: 1
+          },
+          {
+            q: "What is the mandatory safety protocol before administering any parenteral medication?",
+            options: ["Verify the '5 Rights' of medication administration", "Massage the injection site vigorously", "Dilute all medications with normal saline", "Document administration prior to preparation"],
+            answer: 0
+          }
+        ]
+      },
+      engineering: {
+        title: "Civil & Renewable Energy Tech",
+        isco: "ISCO-08 Unit Group 3112",
+        equivalency: "KNQF Level 5–6 / ISCO-08 Unit Group 3112 (Civil Engineering Technicians)",
+        bridgingPass: "Practical Solar Microgrid / AutoCAD Assessment & Site Safety Certification",
+        bridgingPartial: "4-Week Local Building Code & Off-Grid PV System Sizing Lab + Re-assessment",
+        questions: [
+          {
+            q: "In an off-grid solar PV installation, which component prevents battery banks from overcharging?",
+            options: ["DC-to-AC Sine Inverter", "MPPT / PWM Charge Controller", "Step-up Isolation Transformer", "AC Distribution Breaker"],
+            answer: 1
+          },
+          {
+            q: "Why must freshly poured structural concrete be cured for at least 7 days?",
+            options: ["To evaporate internal moisture rapidly", "To retain moisture for cement hydration and design strength gain", "To prevent steel rebar oxidation", "To lighten surface color"],
+            answer: 1
+          },
+          {
+            q: "Which standard unit measures total electrical energy consumed or generated over time?",
+            options: ["Kilowatt (kW)", "Kilowatt-hour (kWh)", "Volt-Ampere (VA)", "Ohm (Ω)"],
+            answer: 1
+          },
+          {
+            q: "What property does a standard concrete slump test measure on a construction site?",
+            options: ["28-day compressive strength", "Workability and batch consistency", "Steel tensile elasticity", "Thermal conductivity"],
+            answer: 1
+          }
+        ]
+      },
+      finance: {
+        title: "Accounting & Microfinance",
+        isco: "ISCO-08 Unit Group 2411",
+        equivalency: "KNQF Level 6 / ISCO-08 Unit Group 2411 (Accountants & Financial Officers)",
+        bridgingPass: "IFRS Digital Bookkeeping Verification & SME Microfinance Fellowship",
+        bridgingPartial: "4-Week Regional Tax Compliance & Cloud Accounting Course + Re-assessment",
+        questions: [
+          {
+            q: "Under double-entry accounting principles, which fundamental equation must always remain balanced?",
+            options: ["Assets = Liabilities + Equity", "Revenue = Assets - Expenses", "Equity = Cash + Liabilities", "Assets = Revenue + Equity"],
+            answer: 0
+          },
+          {
+            q: "Which core financial statement tracks operating, investing, and financing cash movements?",
+            options: ["Balance Sheet", "Statement of Cash Flows", "Trial Balance", "Statement of Shareholders' Equity"],
+            answer: 1
+          },
+          {
+            q: "What does KYC stand for in banking compliance and financial onboarding?",
+            options: ["Keep Your Capital", "Know Your Customer", "Key Yield Calculation", "Knowledge Yield Credit"],
+            answer: 1
+          },
+          {
+            q: "Under accrual accounting standards, when is business revenue officially recognized?",
+            options: ["Only when physical cash hits the bank", "When earned and the service/product deliverable is fulfilled", "Strictly at fiscal year-end", "When a draft quote is sent"],
+            answer: 1
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. PRE-SEEDED DEMO REGISTRY & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = "skillbridge_passport_registry_v1";
+
+    const SEED_RECORDS = {
+      "SB-2026-DEMO8842": {
+        credentialId: "SB-2026-DEMO8842",
+        fullName: "Amina Hassan",
+        location: "Dadaab, Kenya",
+        domainKey: "software",
+        domainTitle: "Software & Web Development",
+        priorQual: "BSc Computer Science (University of Mogadishu) - 4 yrs experience",
+        docStatus: "Physical records lost during displacement",
+        equivalency: "KNQF Level 6 / ISCO-08 Unit Group 2512 (Software Developers)",
+        scorePct: 100,
+        status: "VERIFIED_READY",
+        bridgingPlan: "Fast-Track Technical Portfolio Review & Paid Remote Developer Fellowship",
+        issuedAt: "Nov 27, 2026"
+      },
+      "SB-2026-DEMO4190": {
+        credentialId: "SB-2026-DEMO4190",
+        fullName: "Samuel Deng",
+        location: "Kakuma, Kenya",
+        domainKey: "engineering",
+        domainTitle: "Civil & Renewable Energy Tech",
+        priorQual: "Diploma in Electrical & Solar Systems (Juba Technical) - 3 yrs",
+        docStatus: "Foreign certificate awaiting local equivalency",
+        equivalency: "KNQF Level 5–6 / ISCO-08 Unit Group 3112 (Civil Engineering Technicians)",
+        scorePct: 75,
+        status: "VERIFIED_READY",
+        bridgingPlan: "Practical Solar Microgrid / AutoCAD Assessment & Site Safety Certification",
+        issuedAt: "Nov 27, 2026"
+      }
+    };
+
+    function getRegistry() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED_RECORDS));
+        return { ...SEED_RECORDS };
+      }
+      return JSON.parse(saved);
+    }
+
+    function saveRecord(record) {
+      const reg = getRegistry();
+      reg[record.credentialId] = record;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(reg));
+      updateKPIs();
+    }
+
+    function updateKPIs() {
+      const records = Object.values(getRegistry());
+      const readyCount = records.filter(r => r.status === "VERIFIED_READY").length;
+      const bridgingCount = records.length - readyCount;
+
+      document.getElementById("kpi-total").textContent = records.length;
+      document.getElementById("kpi-ready").textContent = readyCount;
+      document.getElementById("kpi-bridging").textContent = bridgingCount;
+    }
+
+    // =========================================================================
+    // 3. TOAST FEEDBACK & NAVIGATION TABS
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(message, isError = false) {
+      const banner = document.getElementById("toast-banner");
+      const content = document.getElementById("toast-content");
+      const icon = document.getElementById("toast-icon");
+      const msg = document.getElementById("toast-msg");
+
+      msg.textContent = message;
+      icon.textContent = isError ? "!" : "✓";
+      content.className = isError
+        ? "bg-red-900 text-white px-5 py-3 rounded-xl shadow-lg border-l-4 border-red-400 flex items-center gap-3 text-sm font-medium"
+        : "bg-sbNavy text-white px-5 py-3 rounded-xl shadow-lg border-l-4 border-sbTeal flex items-center gap-3 text-sm font-medium";
+
+      banner.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.add("hidden"), 3400);
+    }
+
+    function switchTab(tabKey) {
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        const isActive = btn.dataset.tab === tabKey;
+        btn.classList.toggle("active", isActive);
+        if (isActive) {
+          btn.classList.remove("bg-white/10", "text-white", "hover:bg-white/20");
+          btn.classList.add("bg-white", "text-sbNavy", "shadow-sm");
+        } else {
+          btn.classList.remove("bg-white", "text-sbNavy", "shadow-sm");
+          btn.classList.add("bg-white/10", "text-white", "hover:bg-white/20");
+        }
+      });
+
+      document.querySelectorAll(".tab-panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === `view-${tabKey}`);
+      });
+    }
+
+    document.querySelectorAll(".nav-tab").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // =========================================================================
+    // 4. STEP 1 & 2: CANDIDATE PROFILE & COMPETENCY ASSESSMENT
+    // =========================================================================
+    let activeDomainKey = null;
+
+    document.getElementById("profile-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fullName = document.getElementById("fullName").value.trim();
+      const priorQual = document.getElementById("priorQual").value.trim();
+      if (!fullName || !priorQual) {
+        showToast("Please complete your Full Name and Claimed Qualification.", true);
+        return;
+      }
+
+      activeDomainKey = document.getElementById("domainKey").value;
+      const domain = DOMAIN_DATA[activeDomainKey];
+
+      document.getElementById("quiz-title").textContent = `${domain.title} — Competency Check`;
+      document.getElementById("quiz-equivalency").textContent = `Target Benchmark: ${domain.equivalency}`;
+      document.getElementById("quiz-badge").textContent = `${domain.isco} • 4 Questions`;
+
+      const container = document.getElementById("questions-container");
+      container.innerHTML = "";
+
+      domain.questions.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-xl border border-slate-200 bg-slate-50/70";
+        card.innerHTML = `
+          <p class="text-sm font-semibold text-sbNavy mb-3">${idx + 1}. ${item.q}</p>
+          <div class="space-y-2">
+            ${item.options.map((opt, optIdx) => `
+              <label class="flex items-center gap-2.5 p-2.5 rounded-lg bg-white border border-slate-200 hover:border-sbBlue cursor-pointer transition text-xs sm:text-sm">
+                <input type="radio" name="q_${idx}" value="${optIdx}" required class="text-sbTeal focus:ring-sbTeal" />
+                <span>${opt}</span>
+              </label>
+            `).join("")}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      document.getElementById("quiz-placeholder").classList.add("hidden");
+      document.getElementById("quiz-form").classList.remove("hidden");
+      showToast(`Loaded ${domain.title} assessment.`);
+    });
+
+    // Compute SHA-256 hash using Web Crypto API
+    async function generateCredentialHash(payloadString) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(payloadString);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      const hashHex = hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+      return `SB-2026-${hashHex.slice(0, 8).toUpperCase()}`;
+    }
+
+    document.getElementById("quiz-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeDomainKey) return;
+
+      const domain = DOMAIN_DATA[activeDomainKey];
+      let correctCount = 0;
+
+      domain.questions.forEach((item, idx) => {
+        const selected = document.querySelector(`input[name="q_${idx}"]:checked`);
+        if (selected && parseInt(selected.value, 10) === item.answer) {
+          correctCount++;
+        }
+      });
+
+      const scorePct = Math.round((correctCount / domain.questions.length) * 100);
+      const isHiringReady = scorePct >= 75;
+
+      const fullName = document.getElementById("fullName").value.trim();
+      const location = document.getElementById("location").value.trim();
+      const priorQual = document.getElementById("priorQual").value.trim();
+      const docStatus = document.getElementById("docStatus").value;
+
+      const credentialId = await generateCredentialHash(`${fullName}|${activeDomainKey}|${scorePct}|${Date.now()}`);
+
+      const record = {
+        credentialId,
+        fullName,
+        location,
+        domainKey: activeDomainKey,
+        domainTitle: domain.title,
+        priorQual,
+        docStatus,
+        equivalency: domain.equivalency,
+        scorePct,
+        status: isHiringReady ? "VERIFIED_READY" : "BRIDGING_RECOMMENDED",
+        bridgingPlan: isHiringReady ? domain.bridgingPass : domain.bridgingPartial,
+        issuedAt: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+      };
+
+      saveRecord(record);
+      renderPassport(record);
+      switchTab("passport");
+      showToast(`Passport ${credentialId} issued and recorded!`);
+    });
+
+    // =========================================================================
+    // 5. TAB 2: RENDER DIGITAL SKILLS PASSPORT & CLIPBOARD COPY
+    // =========================================================================
+    let currentPassportId = null;
+
+    function renderPassport(rec) {
+      currentPassportId = rec.credentialId;
+      document.getElementById("passport-empty").classList.add("hidden");
+      document.getElementById("passport-wrapper").classList.remove("hidden");
+
+      const badge = document.getElementById("p-status-badge");
+      if (rec.status === "VERIFIED_READY") {
+        badge.textContent = "✓ COMPETENCY VERIFIED";
+        badge.className = "bg-sbTeal text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full";
+      } else {
+        badge.textContent = "⚡ BRIDGING PATHWAY ASSIGNED";
+        badge.className = "bg-amber-500 text-sbNavy text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full";
+      }
+
+      document.getElementById("p-name").textContent = rec.fullName;
+      document.getElementById("p-meta").textContent = `${rec.location} • ${rec.domainTitle}`;
+      document.getElementById("p-score").textContent = `${rec.scorePct}%`;
+      document.getElementById("p-prior").textContent = rec.priorQual;
+      document.getElementById("p-equivalency").textContent = rec.equivalency;
+      document.getElementById("p-docStatus").textContent = rec.docStatus;
+      document.getElementById("p-date").textContent = rec.issuedAt;
+      document.getElementById("p-bridging").textContent = rec.bridgingPlan;
+      document.getElementById("p-id").textContent = rec.credentialId;
+    }
+
+    document.getElementById("load-demo-passport-btn").addEventListener("click", () => {
+      const reg = getRegistry();
+      renderPassport(reg["SB-2026-DEMO8842"]);
+      showToast("Loaded demo passport for Amina Hassan.");
+    });
+
+    // Safe clipboard copy using fallback textarea + execCommand
+    function copyTextSafely(text) {
+      const tempInput = document.createElement("textarea");
+      tempInput.value = text;
+      tempInput.style.position = "fixed";
+      tempInput.style.opacity = "0";
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand("copy");
+        showToast(`Copied "${text}" to clipboard!`);
+      } catch (err) {
+        showToast("Unable to copy automatically. Please select and copy manually.", true);
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    document.getElementById("copy-credential-btn").addEventListener("click", () => {
+      if (currentPassportId) copyTextSafely(currentPassportId);
+    });
+
+    document.getElementById("verify-this-now-btn").addEventListener("click", () => {
+      if (!currentPassportId) return;
+      document.getElementById("verify-input").value = currentPassportId;
+      switchTab("verify");
+      runVerificationLookup(currentPassportId);
+    });
+
+    // =========================================================================
+    // 6. TAB 3: EMPLOYER & HIRING PARTNER VERIFIER
+    // =========================================================================
+    function runVerificationLookup(rawId) {
+      const id = rawId.trim().toUpperCase();
+      const resultBox = document.getElementById("verify-result");
+      const registry = getRegistry();
+      const record = registry[id];
+
+      resultBox.classList.remove("hidden");
+
+      if (record) {
+        const statusLabel = record.status === "VERIFIED_READY"
+          ? `<span class="inline-block bg-sbTeal text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">HIRING-READY (&ge;75%)</span>`
+          : `<span class="inline-block bg-amber-500 text-sbNavy text-[11px] font-bold px-2.5 py-0.5 rounded-full">BRIDGING ENROLLED</span>`;
+
+        resultBox.innerHTML = `
+          <div class="rounded-2xl border-2 border-emerald-500 bg-emerald-50/70 p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-emerald-200">
+              <div class="flex items-center gap-2 text-emerald-900 font-bold text-base">
+                <span class="w-6 h-6 rounded-full bg-emerald-600 text-white inline-flex items-center justify-center text-xs">✓</span>
+                <span>Authentic SkillBridge Credential</span>
+              </div>
+              ${statusLabel}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-4 text-xs sm:text-sm text-slate-800">
+              <div><span class="text-slate-500 block text-xs">Credential ID</span><strong class="font-mono text-sbNavy">${record.credentialId}</strong></div>
+              <div><span class="text-slate-500 block text-xs">Issue Date</span><strong>${record.issuedAt}</strong></div>
+              <div><span class="text-slate-500 block text-xs">Candidate Name</span><strong>${record.fullName}</strong></div>
+              <div><span class="text-slate-500 block text-xs">Location / Settlement</span><strong>${record.location}</strong></div>
+              <div><span class="text-slate-500 block text-xs">Validated Track</span><strong>${record.domainTitle}</strong></div>
+              <div><span class="text-slate-500 block text-xs">Assessment Score</span><strong class="text-sbTeal text-base">${record.scorePct}%</strong></div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-emerald-200 text-xs sm:text-sm space-y-1.5">
+              <p><span class="text-slate-500">Equivalency Benchmark:</span> <strong class="text-sbNavy">${record.equivalency}</strong></p>
+              <p><span class="text-slate-500">Recommended Pathway:</span> <strong class="text-sbTeal">${record.bridgingPlan}</strong></p>
+            </div>
+          </div>
+        `;
+      } else {
+        resultBox.innerHTML = `
+          <div class="rounded-2xl border-2 border-red-400 bg-red-50 p-5 text-red-900">
+            <div class="flex items-center gap-2 font-bold text-base">
+              <span class="w-6 h-6 rounded-full bg-red-600 text-white inline-flex items-center justify-center text-xs">✕</span>
+              <span>Credential ID Not Found</span>
+            </div>
+            <p class="text-xs sm:text-sm mt-2">
+              No verified competency record matches <code class="font-mono font-bold bg-red-100 px-1.5 py-0.5 rounded">${id}</code>. Please confirm the exact SHA-256 ID with the candidate.
+            </p>
+          </div>
+        `;
+      }
+    }
+
+    document.getElementById("verify-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runVerificationLookup(document.getElementById("verify-input").value);
+    });
+
+    document.querySelectorAll(".demo-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        const id = chip.dataset.demoId;
+        document.getElementById("verify-input").value = id;
+        runVerificationLookup(id);
+      });
+    });
+
+    // =========================================================================
+    // 7. VS CODE FULL-STACK PROJECT SOURCE MODAL
+    // =========================================================================
+    const VSCODE_FILES = {
+      "package.json": `{
+  "name": "skillbridge-passport",
+  "version": "1.0.0",
+  "description": "Credential Recognition & Skills Validation Platform for Displaced Talent (SDGs 4 & 8)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}`,
+      "server.js": `const express = require("express");
+const crypto = require("crypto");
+const fs = require("fs");
+const path = require("path");
+
+const app = express();
+const PORT = 3000;
+const DB_FILE = path.join(__dirname, "credentials.json");
+
+app.use(express.json());
+app.use(express.static(path.join(__dirname, "public")));
+
+if (!fs.existsSync(DB_FILE)) {
+  fs.writeFileSync(DB_FILE, JSON.stringify({
+    "SB-2026-DEMO8842": {
+      credentialId: "SB-2026-DEMO8842",
+      fullName: "Amina Hassan",
+      location: "Dadaab, Kenya",
+      domainTitle: "Software & Web Development",
+      equivalency: "KNQF Level 6 / ISCO-08 Unit Group 2512",
+      scorePct: 100,
+      status: "VERIFIED_READY",
+      issuedAt: "Nov 27, 2026"
+    }
+  }, null, 2));
+}
+
+const readDB = () => JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
+const writeDB = (data) => fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
+
+app.post("/api/issue-passport", (req, res) => {
+  const { fullName, location, domainTitle, equivalency, scorePct } = req.body;
+  const hash = crypto.createHash("sha256")
+    .update(\`\${fullName}|\${domainTitle}|\${scorePct}|\${Date.now()}\`)
+    .digest("hex").slice(0, 8).toUpperCase();
+
+  const record = {
+    credentialId: \`SB-2026-\${hash}\`,
+    fullName,
+    location,
+    domainTitle,
+    equivalency,
+    scorePct,
+    status: scorePct >= 75 ? "VERIFIED_READY" : "BRIDGING_RECOMMENDED",
+    issuedAt: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+  };
+
+  const db = readDB();
+  db[record.credentialId] = record;
+  writeDB(db);
+  res.json(record);
+});
+
+app.get("/api/verify/:id", (req, res) => {
+  const db = readDB();
+  const record = db[req.params.id.trim().toUpperCase()];
+  if (!record) return res.status(404).json({ valid: false });
+  res.json({ valid: true, record });
+});
+
+app.listen(PORT, () => console.log(\`SkillBridge running at http://localhost:\${PORT}\`));`,
+      "index.html": `<!-- Save this complete single-file web app into public/index.html -->
+<!-- It runs standalone in any browser OR served directly by Express on port 3000 -->`
+    };
+
+    let activeCodeFile = "package.json";
+    const modal = document.getElementById("vscode-modal");
+    const codeDisplay = document.getElementById("code-display");
+
+    function renderCodeFile(filename) {
+      activeCodeFile = filename;
+      document.querySelectorAll(".code-tab").forEach(btn => {
+        const active = btn.dataset.file === filename;
+        btn.className = active
+          ? "code-tab active px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-sbNavy text-white"
+          : "code-tab px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-white text-slate-700 border border-slate-200";
+      });
+      codeDisplay.textContent = filename === "index.html"
+        ? "<!DOCTYPE html>\n" + document.documentElement.outerHTML
+        : VSCODE_FILES[filename];
+    }
+
+    document.getElementById("open-vscode-modal").addEventListener("click", () => {
+      renderCodeFile("package.json");
+      modal.classList.remove("hidden");
+    });
+
+    ["close-vscode-modal", "close-vscode-footer"].forEach(id => {
+      document.getElementById(id).addEventListener("click", () => modal.classList.add("hidden"));
+    });
+
+    document.querySelectorAll(".code-tab").forEach(btn => {
+      btn.addEventListener("click", () => renderCodeFile(btn.dataset.file));
+    });
+
+    document.getElementById("copy-code-btn").addEventListener("click", () => {
+      copyTextSafely(codeDisplay.textContent);
+    });
+
+    document.getElementById("download-html-btn").addEventListener("click", () => {
+      const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([fullHtml], { type: "text/html" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Downloaded index.html for VS Code!");
+    });
+
+    // Initialize KPIs on load
+    updateKPIs();
+  </script>
+</body>
+</html>
